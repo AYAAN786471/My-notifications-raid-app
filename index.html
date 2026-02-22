@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Raid Engine</title>
+    <style>
+        /* CSS to keep everything clean and visible */
+        :root { --blue: #007aff; --bg: #000; --card: #1c1c1e; }
+        
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: -apple-system, system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* This keeps the control panel stuck to the top */
+        .header {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: var(--card);
+            padding: 20px;
+            border-bottom: 2px solid #333;
+            z-index: 9999;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            font-size: 1rem;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #auth-btn { background: var(--blue); color: white; }
+        #raid-btn { background: white; color: black; }
+
+        input {
+            width: 80px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #2c2c2e;
+            border: 1px solid #444;
+            color: white;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        /* Area where notifications appear */
+        #log-area {
+            width: 90%;
+            max-width: 400px;
+            padding-top: 20px;
+            padding-bottom: 100px;
+        }
+
+        .bubble {
+            background: #fff;
+            color: #000;
+            padding: 15px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .status { font-size: 0.75rem; color: #8e8e93; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0; color:var(--blue);">RAID ENGINE PRO</h2>
+        <div id="status-text" class="status">SYSTEM STATUS: WAITING...</div>
+        
+        <button id="auth-btn" class="btn">1. UNLOCK PERMISSIONS</button>
+        
+        <div style="margin: 10px 0;">
+            <label>Amount:</label>
+            <input type="number" id="raid-count" value="10">
+        </div>
+
+        <button id="raid-btn" class="btn">2. START SYSTEM RAID</button>
+    </div>
+
+    <div id="log-area">
+        </div>
+
+    <script>
+        const authBtn = document.getElementById('auth-btn');
+        const raidBtn = document.getElementById('raid-btn');
+        const statusText = document.getElementById('status-text');
+        const logArea = document.getElementById('log-area');
+
+        // Check permission on load
+        function checkStatus() {
+            const p = Notification.permission;
+            statusText.innerText = "PERMISSION: " + p.toUpperCase();
+            if (p === 'granted') {
+                authBtn.style.display = 'none';
+                statusText.style.color = "#34c759";
+            }
+        }
+        checkStatus();
+
+        // 1. Permission Request
+        authBtn.onclick = async () => {
+            const result = await Notification.requestPermission();
+            checkStatus();
+            if (result === 'denied') {
+                alert("STILL BLOCKED: Tap the (i) icon in the address bar and set Notifications to ALLOW.");
+            }
+        };
+
+        // 2. Raid Execution
+        raidBtn.onclick = () => {
+            const count = parseInt(document.getElementById('raid-count').value) || 10;
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    // System Notification (If HTTPS/GitHub)
+                    if (Notification.permission === 'granted') {
+                        new Notification("RAID ALERT", {
+                            body: `Message #${i+1} received!`,
+                            icon: "https://cdn-icons-png.flaticon.com/512/564/564619.png"
+                        });
+                    }
+
+                    // Vibrate Phone
+                    if (navigator.vibrate) navigator.vibrate(100);
+
+                    // Visual Bubble (Always shows)
+                    const b = document.createElement('div');
+                    b.className = 'bubble';
+                    b.innerHTML = `<strong>💬 SMS:</strong> Raid Message #${i+1}`;
+                    logArea.prepend(b);
+
+                    // Memory management
+                    if(logArea.children.length > 25) logArea.lastElementChild.remove();
+
+                }, i * 200);
+            }
+        };
+    </script>
+</body>
+</html>
